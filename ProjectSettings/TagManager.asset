@@ -41,14 +41,11 @@ TagManager:
   - name: Ground
     uniqueID: 3742765897
     locked: 0
-  - name: Boxes
-    uniqueID: 462235009
+  - name: Entity
+    uniqueID: 2840525565
     locked: 0
   - name: Select
     uniqueID: 1726632323
-    locked: 0
-  - name: Player
-    uniqueID: 1326702123
     locked: 0
   - name: Default
     uniqueID: 0
