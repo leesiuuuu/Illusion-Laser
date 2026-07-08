@@ -41,10 +41,16 @@ public class PlayerController : MonoBehaviour
     private void Start()
     {
         grid = GridManager.Instance;
-
         currentPosition = startPosition;
         transform.position = grid.GetWorldPos(currentPosition);
         UpdateSortingOrder(currentPosition);
+    }
+
+    public void SetStart(Vector2Int cell)
+    {
+        currentPosition = cell;
+        transform.position = GridManager.Instance.GetWorldPos(cell);    // Start보다 먼저 불릴 경우를 대비하여 Instance 사용
+        UpdateSortingOrder(cell);
     }
 
     // 셀 Y 기준으로 렌더 순서 갱신. 점프 위치가 아니라 논리적 셀로 계산해 hop 중 튐 방지
@@ -74,19 +80,26 @@ public class PlayerController : MonoBehaviour
 
 
         if (Input.GetKeyDown(KeyCode.Q))
-            TryDeploy(target, blockPocket.PopLeft);
+            TryDeploy(target, blockPocket.PeekLeft, blockPocket.PopLeft);
         //if (Input.GetKeyDown(KeyCode.E))
-        //    TryDeploy(target, blockPocket.PopRight);
+        //    TryDeploy(target, blockPocket.PeekRight, blockPocket.PopRight);
     }
 
-    // 칸을 먼저 검사함, 이후 배치 가능할 때만 주머니에서 꺼낸다
-    private void TryDeploy(Vector2Int cell, System.Func<GridObject> pop)
+    // 칸·요구색을 먼저 검사하고, 배치 가능할 때만 주머니에서 꺼낸다
+    private void TryDeploy(Vector2Int cell, System.Func<GridObject> peek, System.Func<GridObject> pop)
     {
-        if (!grid.HasTileAt(cell) || grid.IsCellOccupied(cell)) return;  // 맵 밖 or 점유됨
+        if (!grid.IsLayable(cell)) return;  // 빈 구멍(바닥 없고 점유 안 됨)에만 배치
 
-        GridObject block = pop();
-        if (block == null) return;   // 주머니가 비었음
-        block.Deploy(cell);
+        GridObject next = peek();
+        if (next == null) return;   // 주머니가 비었음
+
+        // 요구 색이 있으면 끝 블록과 일치할 때만 배치 (1-b: 틀리면 배치 거부·블록 유지)
+        BlockType required = grid.GetRequirement(cell);
+        if (required != BlockType.None && next.Type != required) return;
+
+        pop();                            // 실제로 꺼냄 (peek과 같은 블록)
+        grid.LayRoad(cell, next.Type);    // 칸을 길로 승격 + 타입 기록 + 고스트 제거
+        Destroy(next.gameObject);         // 블록은 길로 소비됨
     }
 
     private void Execute(Vector2Int target, ActionType actionType)
@@ -114,11 +127,12 @@ public class PlayerController : MonoBehaviour
 
     private ActionType Classify(Vector2Int cell)
     {
-        GridObject obj = grid.GetObjectAt(cell);
-        if(!grid.HasTileAt(cell)) return ActionType.Invalid;
+        if (grid.IsWalkable(cell)) return ActionType.Move;
 
-        if (obj == null) return ActionType.Move;
-        else return ActionType.PickUp;
+        GridObject obj = grid.GetObjectAt(cell);
+        if(grid.HasTileAt(cell)) return ActionType.PickUp;
+        
+        return ActionType.Invalid;
     }
 
     private Vector2Int ResolveTargetCell()

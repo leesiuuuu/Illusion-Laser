@@ -1,14 +1,15 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class BlockPocket : MonoBehaviour
 {
-    [SerializeField] private uint capacity = 5;
+    [SerializeField] private int capacity = 5;
     [SerializeField] PocketType currentType = PocketType.Stack;
 
+    private const int defaultCapacity = 5;
     private readonly LinkedList<GridObject> items = new LinkedList<GridObject>();
-
+    
+    public PocketType CurrentType => currentType;
     public int Count => items.Count;
     public bool IsFull => items.Count >= capacity;
     public bool IsEmpty => items.Count <= 0;
@@ -24,6 +25,10 @@ public class BlockPocket : MonoBehaviour
         else
             items.AddLast(item);
     }
+
+    // 소비하지 않고 양 끝 블록만 확인 (배치 전 요구색 매칭용)
+    public GridObject PeekLeft() => IsEmpty ? null : items.First.Value;
+    public GridObject PeekRight() => IsEmpty ? null : items.Last.Value;
 
     public GridObject PopLeft()
     {
@@ -47,5 +52,17 @@ public class BlockPocket : MonoBehaviour
     {
           currentType = currentType == PocketType.Stack ? 
             PocketType.Queue : PocketType.Stack;
+    }
+
+    public void ResetCapacity()
+    {
+        capacity = defaultCapacity;
+        items.Clear();
+    }
+
+    public void ResetCapacity(int newCapacity)
+    {
+        capacity = newCapacity;
+        items.Clear();
     }
 }
