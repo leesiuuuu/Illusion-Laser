@@ -111,7 +111,11 @@ public class PlayerController : MonoBehaviour
                 UpdateSortingOrder(target);   // 목적지 줄 기준으로 미리 확정
                 transform.DOJump(grid.GetWorldPos(target), jumpHeight, 1, jumpDuration)
                     .OnStart(() => isAnimating = true)
-                    .OnComplete(() => isAnimating = false);
+                    .OnComplete(() =>
+                    {
+                        isAnimating = false;
+                        LevelManager.OnPlayerMoved(currentPosition);   // 목표 도달 시 클리어
+                    });
                 break;
             case ActionType.PickUp:
                 GridObject obj = grid.GetObjectAt(target);

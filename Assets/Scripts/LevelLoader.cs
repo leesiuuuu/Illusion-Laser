@@ -71,8 +71,8 @@ public class LevelLoader : MonoBehaviour
         // 최대 보유량 설정
         blockPocket.ResetCapacity(parsedLevel.Capacity);
 
-        // 레벨 메니저 목표 등록
-
+        // 레벨 매니저에 목표 등록 (클리어 판정용)
+        LevelManager.SetGoal(parsedLevel.GoalCell);
     }
 
     private void ClearPrevious()
