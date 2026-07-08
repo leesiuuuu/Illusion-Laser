@@ -4,15 +4,20 @@ using DG.Tweening;
 public class GridObject : MonoBehaviour
 {
     public Vector2Int CellPosition { get; private set; }
+
     [SerializeField] private GridObjectType type;
+    [SerializeField] private BlockType blockType = BlockType.None;   // 순서-길 판정용 블록 타입
+    public BlockType Type => blockType;
+    public void SetType(BlockType t) => blockType = t;   // 스폰 시 레벨 데이터가 타입 지정
+
     [SerializeField] private Transform visual;
     [SerializeField] private Vector3 offset = Vector3.zero;   // 시각적으로 위로 띄우는 연출값
     [SerializeField] private float dropHeight = 0.5f;
     [SerializeField] private float dropDuration = 0.25f;
     [SerializeField] private Ease dropEase;
 
+    protected SpriteRenderer spriteRenderer;
     private Tween dropTween;
-    private SpriteRenderer spriteRenderer;
 
     protected virtual void Awake()
     {
