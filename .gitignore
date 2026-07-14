@@ -105,3 +105,20 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# ---- Project moved under subfolder (LIFIFO/) ----
+# The Unity project now lives in LIFIFO/, so the root-anchored ignores above
+# don't catch its generated folders. Add unanchored variants here.
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+
+# Archived / other projects — not tracked in this repo
+/Old/
+
+# Submission archive (large build artifact)
+*.zip
